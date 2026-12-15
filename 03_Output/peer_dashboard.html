@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Peer benchmarking: IT services</title>
+<meta name="claude:search" content="Peer benchmarking dashboard for twelve Indian IT services companies in three tiers. Upload quarterly Excel or CSV files and the page checks them for blanks, text and out-of-range values, then updates the peer table, tier comparison, quarterly trend and data quality views. Includes a glossary of short forms and rupee and dollar formatting.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F4F6F8;--card:#fff;--ink:#1F2937;--mut:#5F6B7A;--line:#E1E6EC;--soft:#F8FAFC;--band:#1F3A5F;--t1:#1F3A5F;--t2:#1D9E75;--t3:#E3A008;--red:#C0392B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161C;--card:#1B222B;--ink:#E6EAF0;--mut:#9AA5B4;--line:#2B3541;--soft:#202935;--band:#14263F;--t1:#6C93C9;--t2:#3DBE98;--t3:#F0B73A;--red:#E5675A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161C;--card:#1B222B;--ink:#E6EAF0;--mut:#9AA5B4;--line:#2B3541;--soft:#202935;--band:#14263F;--t1:#6C93C9;--t2:#3DBE98;--t3:#F0B73A;--red:#E5675A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
+header{background:var(--band);color:#fff;padding:16px 20px 0}h1{margin:0;font-size:20px;font-weight:600}header p{margin:2px 0 10px;font-size:12px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-size:13px;opacity:.8}nav a.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+main,.tools{padding:12px 20px;max-width:1200px;margin:0 auto}.tools{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;padding-bottom:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;flex:1;min-width:140px}
+.card b{display:block;font-size:26px;font-weight:600;color:var(--t1)}.card span{font-size:12px;color:var(--mut)}.card.w b{color:var(--red)}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:2px}select,button,.btn{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.btn{background:var(--t1);color:#fff;border-color:var(--t1);flex-direction:row;font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-x:auto;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{background:var(--band);color:#fff;font-weight:600;padding:8px;text-align:center;white-space:nowrap}th small{font-weight:400;opacity:.85}
+td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;position:sticky;left:0}
+td:first-child{background:var(--card)}tr.t td,tr.t td:first-child{background:var(--soft);font-weight:600}tr.c td:first-child{padding-left:22px;color:var(--mut)}
+.na{color:var(--mut);opacity:.7}.note{font-size:12px;color:var(--mut);margin:8px 0}.wrap{white-space:normal;text-align:left}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}.bar i{display:block;height:22px;border-radius:4px}.bar span{min-width:70px}.bar em{font-style:normal;font-weight:600}
+svg text{fill:var(--mut);font-size:11px}
+ul{margin:4px 0 10px 18px}h3{font-size:13px;color:var(--t1);margin:14px 0 6px}.rp{break-inside:avoid}
+@page{size:A4;margin:12mm}
+@media print{html:root:root{--bg:#fff;--card:#fff;--ink:#1F2937;--mut:#5F6B7A;--line:#E1E6EC;--soft:#F8FAFC;--band:#1F3A5F;--t1:#1F3A5F;--t2:#1D9E75;--t3:#E3A008;--red:#C0392B}
+header,.tools,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.box,.card{break-inside:avoid}}
+</style></head><body>
+<header><h1>Peer benchmarking: IT services</h1><p>Built-in data: quarter ending Sep'26 from the supplied sheet. Upload more quarters to update every page. Tier rows show averages that ignore blanks.</p>
+<nav id="nav"><a href="#benchmark">Peer benchmark</a><a href="#tiers">Tier comparison</a><a href="#trends">Trends</a><a href="#quality">Data quality</a><a href="#glossary">Glossary</a><a href="#report">Report</a></nav></header>
+<div class="tools"><label class="btn">Upload quarter files<input id="up" type="file" multiple accept=".xlsx,.xls,.csv" hidden></label><button id="rs" type="button">Reset to built-in data</button><label>Quarter<select id="qsel"></select></label><span id="ld" class="note"></span></div>
+<main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const D={"c":[["TCS","Tier I"],["Infosys","Tier I"],["HCL","Tier I"],["Wipro","Tier I"],["Tech Mahindra","Tier I"],["LTM","Tier I"],["Co-Forge","Tier II"],["Persistent Systems","Tier II"],["Hexaware","Tier II"],["Happiest minds","Tier III"],["Fractal Analytics","Tier III"],["Latent View Analytics","Tier III"]],"m":[["Revenue Multiple","Valuation","x","Neutral"],["EBITDA Multiple","Valuation","x","Neutral"],["PE (as on 3 December 2026)","Valuation","x","Neutral"],["Revenue","Financial","INR Cr","Higher"],["Rev CAGR 5Y","Financial","%","Higher"],["Rev CAGR 3Y","Financial","%","Higher"],["Constant currency YoY%","Financial","%","Higher"],["Annual Rev Growth - TTM","Financial","%","Higher"],["GM%","Financial","%","Higher"],["SG&A %","Financial","%","Lower"],["EBITDA %","Financial","%","Higher"],["PAT %","Financial","%","Higher"],["GM% / SG&A %","Financial","x","Higher"],["ROCE%","Financial","%","Higher"],["Debt Equity Ratio (LT)","Financial","ratio","Lower"],["Div Yld%","Financial","%","Neutral"],["Rev/Emp in Rs. Cr.","Business","Cr per emp","Higher"],["DSO (AR)","Business","days","Lower"],["West %","Business","%","Neutral"],["Top 5 %","Business","%","Neutral"],["Women %","Business","%","Higher"],["LTM Attrition %","Business","%","Lower"],["TTM Revenue","Helper","INR Cr","Neutral"],["No. of employees","Helper","count","Neutral"],["Revenue in Bn","Helper","Bn (confirm USD)","Neutral"]],"q":"Sep'26","v":{"TCS":[3.177488,11.3,16.5,283248.0,0.1,0.06,null,0.1,0.3945,0.1545,0.24,0.192937,2.553398,0.63,0.1,0.0253,0.475307,null,0.83,null,0.35,0.133,283248.0,595927.0,7.741059],"Infosys":[2.462807,9.2,14.8,189336.0,0.12,0.07,null,0.12,0.312753,0.102459,0.210294,0.167073,3.052479,0.4,0.09,0.0415,0.573221,64.0,0.878,0.122,0.398,0.127,189336.0,330302.0,5.234118],"HCL":[2.694956,12.0,19.5,138052.0,0.12,0.09,null,0.13,0.3393,0.134798,0.204502,0.137825,2.517103,0.3,0.08,0.0389,0.599343,58.0,0.833,0.115,0.3,0.128,138052.0,230339.0,3.757882],"Wipro":[1.940901,9.0,14.3,97023.0,0.08,0.01,null,0.08,0.285498,0.128514,0.156984,0.135772,2.221531,0.18,0.28,0.0576,0.404792,null,0.876,0.146,0.376,0.138,97023.0,239686.0,2.670271],"Tech Mahindra":[2.848112,16.9,30.6,61361.0,0.08,0.02,null,0.14,0.305101,0.12885,0.176251,0.093088,2.367873,0.23,0.07,0.0279,0.410488,88.0,0.762,0.15,null,0.118,61361.0,149483.0,1.646459],"LTM":[2.719377,13.9,22.0,45488.0,0.28,0.08,null,0.15,0.28,0.102119,0.177,0.123263,2.741893,0.3,0.09,0.0176,0.516261,84.0,0.889,0.232,0.312,0.133,45488.0,88110.5,1.222859],"Co-Forge":[4.511237,24.2,42.3,20380.0,0.29,0.27,null,0.42,0.342,0.139,0.204,0.106526,2.460432,0.24,0.27,0.0058,0.435503,65.0,0.8,0.18,null,0.104,20380.0,46796.5,0.433953],"Persistent Systems":[6.101244,33.8,54.9,16801.0,0.29,0.21,null,0.27,0.344,0.158,0.186,0.111303,2.177215,0.34,0.07,0.0064,0.595727,74.0,0.876,0.3565,0.297,0.123,16801.0,28202.5,0.421261],"Hexaware":[1.968325,11.5,19.2,14870.0,0.16,0.13,null,0.13,null,null,0.16,0.102488,null,0.3,0.1,0.0374,0.428008,41.0,0.935,0.2545,null,0.112,14870.0,34742.333333,0.162941],"Happiest minds":[1.903893,9.9,19.1,2466.0,0.25,0.17,null,0.12,0.38,0.194,0.203,0.099757,1.958763,0.13,0.93,0.0213,0.38138,60.0,0.641,0.287,0.27,0.16,2466.0,6466.0,0.064694],"Fractal Analytics":[3.970914,22.4,38.2,3610.0,0.3,0.18,null,0.19,0.448,0.283,0.165,0.104155,1.583039,0.13,0.04,0.0,0.6016,null,0.89,null,null,null,3610.0,6000.666667,0.054355],"Latent View Analytics":[3.454704,11.6,19.9,1148.0,0.28,0.25,null,0.2,0.4665,0.24,0.2265,0.174216,null,0.16,0.02,0.0,0.634132,null,0.91,0.56,null,0.25,1111.0,1752.0,0.027767]}},CO=D.c,M=D.m,TIERS=["Tier I","Tier II","Tier III"],CATS=["Valuation","Financial","Business"];
+const QO=["Jun'25","Sep'25","Dec'25","Mar'26","Jun'26","Sep'26","Dec'26","Mar'27"],CN=CO.map(c=>c[0]),MN=M.map(m=>m[0]);
+const $=s=>document.querySelector(s),app=$("#app"),esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+let S;const reset=()=>{S={q:{[D.q]:D.v},built:new Set([D.q]),iss:[],cur:D.q,cat:"Valuation",tier:"All",met:"EBITDA %",co:"TCS",msg:""}};reset();
+const qo=x=>{const i=QO.indexOf(x);return i<0?99:i},qs=()=>Object.keys(S.q).sort((a,b)=>qo(a)-qo(b));
+const mi=n=>MN.indexOf(n),get=(c,i,q)=>{const r=S.q[q||S.cur];return r&&r[c]?r[c][i]:null};
+const IN=n=>Math.round(n).toLocaleString("en-IN");
+const rd=(v,d)=>Math.sign(v)*Number(Math.round(Number(Math.abs(v).toFixed(9)+"e"+d))+"e-"+d);
+function fmt(v,u){if(v==null)return"–";switch(u){case"%":return rd(v*100,1).toFixed(1)+"%";case"x":return rd(v,1).toFixed(1)+"x";
+case"INR Cr":return"₹"+IN(v)+" Cr";case"Cr per emp":return"₹"+rd(v,2).toFixed(2)+" Cr";case"Bn (confirm USD)":return"US$"+rd(v,2).toFixed(2)+" Bn";
+case"count":return IN(v);case"days":return Math.round(v)+" d";default:return rd(v,2).toFixed(2)}}
+const UL={"INR Cr":"₹ crore","Cr per emp":"₹ crore","Bn (confirm USD)":"US$ bn, assumed","days":"days","x":"times"};
+const GL=[["Tier I|Tier II|Tier III","Peer groups from the source sheet: Tier II is about US$1 bn revenue, Tier III about US$200 m, Tier I the larger companies."],
+["LTM","Company name in the source sheet, probably LTIMindtree. To confirm."],["TTM","Trailing twelve months: the latest four quarters added together."],
+["Revenue|TTM Revenue","Trailing-twelve-month revenue in ₹ crore (1 crore = 10 million)."],["Revenue in Bn","Shown in US$ billions. Looks like quarterly revenue; currency and period to confirm."],
+["Revenue Multiple","Enterprise value divided by revenue (standard meaning; to confirm)."],["EBITDA Multiple","Enterprise value divided by EBITDA (to confirm)."],
+["PE (as on 3 December 2026)","Price-to-earnings: share price divided by earnings per share, as on 3 December 2026."],
+["EBITDA %","EBITDA (earnings before interest, tax, depreciation and amortisation) divided by revenue."],["PAT %","Profit after tax divided by sales."],
+["GM%","Gross margin divided by sales."],["SG&A %","Selling, general and administrative cost divided by sales."],["GM% / SG&A %","Gross margin percentage divided by SG&A percentage."],
+["ROCE%","Return on capital employed: EBIT divided by average capital employed (total assets minus current liabilities)."],["Debt Equity Ratio (LT)","Long-term debt divided by equity."],
+["Div Yld%","Dividend yield: dividend per share divided by market price per share."],["Rev CAGR 3Y|Rev CAGR 5Y","Compound annual growth rate of revenue over three or five years."],
+["Annual Rev Growth - TTM","Revenue of the latest twelve months compared with the twelve months before."],["Constant currency YoY%","Year-on-year growth with exchange-rate effects removed. Blank in the source (broken link)."],
+["Rev/Emp in Rs. Cr.","Revenue per employee in ₹ crore, from average headcount."],["DSO (AR)","Days sales outstanding: average days taken to collect receivables."],
+["West %","Share of revenue from western markets (definition to confirm)."],["Top 5 %","Share of revenue from the five largest clients."],["Women %","Women as a share of employees."],
+["LTM Attrition %","Employees who left in the last twelve months as a share of headcount (to confirm)."],["No. of employees","Headcount used for revenue per employee."],
+["Cr, bn, x, d","Crore (10 million), billion, times, days."],["Q, FY, H1, CY","Quarter, fiscal year (April to March), first half-year, calendar year. Hexaware reports on a calendar year."],["–","Blank in the source, or excluded by a check."]];
+const tip=n=>(GL.find(g=>g[0].split("|").includes(n))||["",""])[1];
+const inTier=t=>CO.filter(c=>c[1]===t).map(c=>c[0]);
+function avg(l,i){const a=l.map(c=>get(c,i)).filter(x=>x!=null);return{v:a.length?a.reduce((x,y)=>x+y,0)/a.length:null,n:a.length}}
+const miss=()=>{const o=[];CN.forEach(c=>MN.forEach((m,i)=>{if(get(c,i)==null)o.push([c,m])}));return o};
+const opts=(a,s)=>a.map(x=>`<option${x===s?" selected":""}>${esc(x)}</option>`).join("");
+const cards=l=>`<div class="row">${l.map(c=>`<div class="card${c[2]?" w":""}"><b>${c[0]}</b><span>${c[1]}</span></div>`).join("")}</div>`;
+const NR=s=>String(s==null?"":s).replace(/[\u2018\u2019]/g,"'").replace(/\s+/g," ").trim();
+function ingest(fn,rows){const h=(rows[0]||[]).map(NR),ci=h.indexOf("Company"),qi=h.indexOf("Quarter"),touched=new Set();
+if(ci<0||qi<0){S.iss.push([fn,"","","Company or Quarter column missing; file skipped"]);return}
+const col=MN.map(n=>h.findIndex(x=>x.toLowerCase()===n.toLowerCase()));
+col.forEach((k,i)=>{if(k<0)S.iss.push([fn,"",MN[i],"Column missing; treated as blank"])});
+h.forEach((x,k)=>{if(k!==ci&&k!==qi&&x&&!MN.some(n=>n.toLowerCase()===x.toLowerCase()))S.iss.push([fn,"",x,"Unknown column; ignored"])});
+rows.slice(1).forEach(r=>{const c=NR(r[ci]),q=NR(r[qi]);if(!c&&!q)return;
+if(!CN.includes(c)){S.iss.push([fn,c,"","Unknown company; row skipped"]);return}
+if(!q){S.iss.push([fn,c,"","Quarter blank; row skipped"]);return}
+if(S.built.has(q)){S.built.delete(q);S.q[q]={}}S.q[q]=S.q[q]||{};touched.add(q);
+if(S.q[q][c]){S.iss.push([fn,c,q,"Duplicate company and quarter; first kept"]);return}
+S.q[q][c]=MN.map((n,i)=>{let v=col[i]<0?null:r[col[i]];if(v==null||v==="")return null;
+if(typeof v==="string"){const t=parseFloat(v.replace(/,/g,""));if(isNaN(t)||!/^[-\d.,\s]+$/.test(v)){S.iss.push([fn,c,n,"Text in a number cell ("+v+"); treated as blank"]);return null}v=t}
+const u=M[i][2];if((u==="%"&&(v<-1||v>1.5))||(u!=="%"&&v<0)){S.iss.push([fn,c,n,"Out of range ("+v+"); excluded until reviewed"]);return null}return v})});
+touched.forEach(q=>CN.forEach(c=>{if(!S.q[q][c])S.iss.push([fn,c,q,"No row for this company; shown as blank"])}))}
+async function load(files){if(!window.XLSX){S.msg="The spreadsheet reader did not load. Check the connection and reload the page.";route();return}
+for(const f of files){try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const ws=wb.Sheets["Data"]||wb.Sheets[wb.SheetNames[0]];
+ingest(f.name,XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true}))}catch(e){S.iss.push([f.name,"","","Could not read this file"])}}
+S.cur=qs().slice(-1)[0];S.msg="Loaded: "+files.map(f=>f.name).join(", ");route()}
+function benchmark(){const ms=M.map((m,i)=>[m,i]).filter(x=>x[0][1]===S.cat),ts=S.tier==="All"?TIERS:[S.tier];
+let h=`<tr><th>Tier / company</th>${ms.map(([m])=>`<th title="${esc(tip(m[0]))}">${esc(m[0])}${UL[m[2]]?`<br><small>${UL[m[2]]}</small>`:""}</th>`).join("")}</tr>`;
+ts.forEach(t=>{const cs=inTier(t);h+=`<tr class="t"><td>${t} average</td>${ms.map(([m,i])=>{const a=avg(cs,i);return`<td title="${a.n} of ${cs.length} companies">${fmt(a.v,m[2])}</td>`}).join("")}</tr>`;
+cs.forEach(c=>{h+=`<tr class="c"><td>${esc(c)}</td>${ms.map(([m,i])=>{const v=get(c,i);return`<td class="${v==null?"na":""}">${fmt(v,m[2])}</td>`}).join("")}</tr>`})});
+app.innerHTML=cards([[CN.length,"Companies tracked"],[ms.length,"Metrics in this category"],[miss().length,"Missing values this quarter",miss().length?1:0],[qs().length,"Quarters loaded"]])+
+`<div class="row"><label>Category<select id="cat">${opts(CATS,S.cat)}</select></label><label>Tier<select id="tier">${opts(["All",...TIERS],S.tier)}</select></label></div>
+<div class="box"><table>${h}</table></div><p class="note">Quarter shown: ${esc(S.cur)}. A dash means blank in the source or excluded by a check. Hover a column heading for its meaning, and a tier average for how many companies it covers. See the Glossary for short forms.</p>`;
+$("#cat").onchange=e=>{S.cat=e.target.value;benchmark()};$("#tier").onchange=e=>{S.tier=e.target.value;benchmark()}}
+function tiersView(){const mm=M.filter(m=>m[1]!=="Helper").map(m=>m[0]),i=mi(S.met),u=M[i][2],cl=["var(--t1)","var(--t2)","var(--t3)"],av=TIERS.map(t=>avg(inTier(t),i)),mx=Math.max(...av.map(a=>a.v||0))||1;
+app.innerHTML=`<div class="row"><label>Metric<select id="met">${opts(mm,S.met)}</select></label></div><div class="box" style="padding:14px 16px">${TIERS.map((t,k)=>`<div class="bar"><span>${t}</span><i style="width:${av[k].v==null?0:Math.max(2,Math.abs(av[k].v)/mx*60)}%;background:${cl[k]}"></i><em>${av[k].v==null?"No data":fmt(av[k].v,u)}</em><span class="note">${av[k].n} of ${inTier(t).length} companies</span></div>`).join("")}</div>
+<p class="note">Tier averages for ${esc(S.cur)}. Better when: ${M[i][3].toLowerCase()}. ${esc(tip(S.met))}</p>`;$("#met").onchange=e=>{S.met=e.target.value;tiersView()}}
+function trends(){const i=mi(S.met),u=M[i][2],all=M.filter(m=>m[1]!=="Helper").map(m=>m[0]),pts=QO.map(q=>get(S.co,i,q)),ok=pts.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok);
+const X=k=>50+k*75,Y=v=>ok.length<2||hi===lo?65:95-(v-lo)/(hi-lo)*55;let d="",pen=0;pts.forEach((v,k)=>{if(v==null){pen=0;return}d+=(pen?"L":"M")+X(k)+" "+Y(v)+" ";pen=1});
+app.innerHTML=`<div class="row"><label>Company<select id="co">${opts(CN,S.co)}</select></label><label>Metric<select id="met">${opts(all,S.met)}</select></label></div>
+<div class="box" style="padding:12px"><svg viewBox="0 0 640 150" width="100%" role="img"><title>Quarterly trend</title><desc>Values by quarter for the selected company and metric</desc><line x1="30" y1="110" x2="620" y2="110" stroke="var(--line)"/>
+<path d="${d}" fill="none" stroke="var(--t2)" stroke-width="2"/>${pts.map((v,k)=>`<circle cx="${X(k)}" cy="${v==null?65:Y(v)}" r="5" fill="${v==null?"none":"var(--t2)"}" stroke="${v==null?"var(--mut)":"var(--t2)"}" ${v==null?'stroke-dasharray="2 2"':""}/>${v==null?"":`<text x="${X(k)}" y="${Y(v)-10}" text-anchor="middle" style="fill:var(--ink)">${fmt(v,u)}</text>`}<text x="${X(k)}" y="132" text-anchor="middle">${QO[k]}</text>`).join("")}</svg></div>
+<p class="note">Hollow points have no data yet. Upload more quarter files to fill them; nothing is estimated.</p>`;$("#co").onchange=e=>{S.co=e.target.value;trends()};$("#met").onchange=e=>{S.met=e.target.value;trends()}}
+function quality(){const ms=miss(),by={};ms.forEach(([c,m])=>(by[m]=by[m]||[]).push(c));const tot=CN.length*MN.length;
+app.innerHTML=cards([[tot,"Cells expected"],[tot-ms.length,"Cells with a number"],[ms.length,"Missing values",ms.length?1:0],[S.iss.length,"Items flagged by upload checks",S.iss.length?1:0]])+
+`<div class="box"><table><tr><th>Metric (${esc(S.cur)})</th><th>Missing</th><th>Companies affected</th></tr>${Object.keys(by).map(k=>`<tr><td>${esc(k)}</td><td>${by[k].length}</td><td class="wrap">${by[k].length===CN.length?"All companies":esc(by[k].join(", "))}</td></tr>`).join("")||'<tr><td colspan="3">Nothing missing</td></tr>'}</table></div>`+
+(S.iss.length?`<div class="box"><table><tr><th>File</th><th>Company</th><th>Item</th><th>What the check found</th></tr>${S.iss.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="wrap">${esc(x[3])}</td></tr>`).join("")}</table></div>`:`<p class="note">No upload checks have run yet. Upload a quarter file to see them here.</p>`)+
+`<p class="note">Checks on upload: blank and text values, numbers outside a sensible range, unknown companies or columns, duplicate rows and missing company rows. Flagged values are left out of the averages until someone reviews them; nothing is corrected silently. For the built-in data, all 272 numbers matched the supplied sheet exactly. That does not prove the sheet agrees with company filings. Constant currency YoY% is a broken link in the source.</p>
+<p class="note">Uploaded data stays in this browser tab and is not saved. Use the same layout as the quarter template: one row per company, with Company and Quarter columns and the 25 metric columns.</p>`}
+function glossary(){app.innerHTML=`<div class="box"><table><tr><th>Short form or metric</th><th>Meaning</th></tr>${GL.map(g=>`<tr><td class="wrap">${esc(g[0].split("|").join(" / "))}</td><td class="wrap">${esc(g[1])}</td></tr>`).join("")}</table></div><p class="note">Currency: revenue and revenue per employee are in Indian rupees (₹) crore. Revenue in Bn is shown in US dollars (US$), which is an assumption to confirm.</p>`}
+
+function rbars(n,title){const i=mi(n),d=CN.map(c=>[c,get(c,i)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]),mx=Math.max(...d.map(x=>x[1]))||1,cl={"Tier I":"var(--t1)","Tier II":"var(--t2)","Tier III":"var(--t3)"};
+return `<div class="box rp" style="padding:10px 14px"><b>${esc(title)}</b>${d.map(([c,v])=>`<div class="bar"><span style="min-width:150px">${esc(c)}</span><i style="width:${Math.max(2,v/mx*55)}%;background:${cl[CO.find(x=>x[0]===c)[1]]}"></i><em>${fmt(v,M[i][2])}</em></div>`).join("")}</div>`}
+function obsList(){const top=(n,hi=1)=>{const i=mi(n),d=CN.map(c=>[c,get(c,i)]).filter(x=>x[1]!=null);return d.length?d.reduce((a,b)=>(hi?b[1]>a[1]:b[1]<a[1])?b:a):null};
+const o=[],e=top("EBITDA %"),f=top("EBITDA %",0),ie=mi("EBITDA %"),fe=v=>fmt(v,"%");
+if(e)o.push(`Highest EBITDA %: ${e[0]} at ${fe(e[1])}. Lowest: ${f[0]} at ${fe(f[1])}.`);
+const ta=TIERS.map(t=>[t,avg(inTier(t),ie).v]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+if(ta.length)o.push(`Tier averages for EBITDA %: ${ta[0][0]} is highest at ${fe(ta[0][1])} and ${ta[ta.length-1][0]} is lowest at ${fe(ta[ta.length-1][1])}.`);
+const m=top("EBITDA Multiple");if(m)o.push(`Highest EBITDA multiple: ${m[0]} at ${fmt(m[1],"x")}; the peer average is ${fmt(avg(CN,mi("EBITDA Multiple")).v,"x")}.`);
+const g=top("Rev CAGR 3Y");if(g)o.push(`Fastest 3-year revenue growth (CAGR): ${g[0]} at ${fe(g[1])}.`);
+const l=top("LTM Attrition %",0);if(l)o.push(`Lowest attrition (last twelve months): ${l[0]} at ${fe(l[1])}.`);
+o.push(`${miss().length} of ${CN.length*MN.length} values are blank this quarter.`+(S.iss.length?` ${S.iss.length} item(s) were flagged by the upload checks.`:""));return o}
+
+function makePdf(){if(!window.jspdf){S.msg="The PDF library did not load. Check the connection, or use Ctrl+P to print this tab.";route();return}
+const doc=new window.jspdf.jsPDF({unit:"pt",format:"a4"}),W=523,L=36,NV=[31,58,95],GR=[95,107,122],RD=[192,57,43],TC={"Tier I":NV,"Tier II":[29,158,117],"Tier III":[227,160,8]};let y=36;
+const P=s=>String(s).replace(/₹/g,"INR ").replace(/–/g,"-"),need=h=>{if(y+h>800){doc.addPage();y=36}},
+txt=(s,x,yy,sz,col,b,al)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);doc.setTextColor(...(col||[31,41,55]));doc.text(P(s),x,yy,al?{align:al}:undefined)},
+head=t=>{need(34);y+=8;txt(t,L,y+10,12,NV,1);y+=22},para=(s,sz=9)=>{doc.setFont("helvetica","normal");doc.setFontSize(sz);doc.splitTextToSize(P(s),W-8).forEach(l=>{need(13);txt(l,L+4,y+9,sz);y+=sz+3})},
+card=(x,v,l,red)=>{doc.setDrawColor(213,218,224);doc.setFillColor(255,255,255);doc.rect(x,y,124,46,"FD");txt(v,x+8,y+22,16,red?RD:NV,1);txt(l,x+8,y+37,7.5,GR)},
+table=(hd,rows,w,bold=[])=>{const cx=w.reduce((a,v,j)=>(a.push(j?a[j-1]+w[j-1]:L),a),[]),cell=(s,j,yy,sz,col,b)=>j?txt(s,cx[j]+w[j]/2,yy,sz,col,b,"center"):txt(s,cx[j]+4,yy,sz,col,b);
+need(40);doc.setFillColor(...NV);doc.rect(L,y,W,18,"F");hd.forEach((h,j)=>cell(h,j,y+12,8,[255,255,255],1));y+=18;
+rows.forEach((r,k)=>{need(17);if(bold.includes(k)){doc.setFillColor(244,246,248);doc.rect(L,y,W,16,"F")}r.forEach((c,j)=>cell(c,j,y+11,8,null,bold.includes(k)));doc.setDrawColor(225,230,236);doc.line(L,y+16,L+W,y+16);y+=16})},
+bars=(n,t)=>{const i=mi(n),d=CN.map(c=>[c,get(c,i)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]),mx=Math.max(...d.map(x=>x[1]))||1;need(34+d.length*14);txt(t,L,y+10,10,NV,1);y+=20;
+d.forEach(([c,v])=>{const w=Math.max(2,v/mx*290);txt(c,L,y+9,8);doc.setFillColor(...TC[CO.find(x=>x[0]===c)[1]]);doc.rect(L+130,y+1,w,10,"F");txt(fmt(v,M[i][2]),L+136+w,y+9,8,null,1);y+=14});y+=8};
+doc.setFillColor(...NV);doc.rect(L,y,W,50,"F");txt("Peer benchmarking: IT services",L+14,y+24,17,[255,255,255],1);txt(`Quarter ending ${S.cur}  |  ${CN.length} companies in 3 tiers  |  ${MN.length} metrics`,L+14,y+40,9,[255,255,255]);y+=62;
+const ms=miss().length,k=n=>fmt(avg(CN,mi(n)).v,M[mi(n)][2]);
+[[[CN.length,"Companies tracked"],[MN.length,"Metrics tracked"],[ms,"Missing values this quarter",ms>0],[S.iss.length,"Items flagged by checks",S.iss.length>0]],
+ [[k("EBITDA %"),"Peer average EBITDA %"],[k("PAT %"),"Peer average PAT %"],[k("ROCE%"),"Peer average ROCE"],[k("LTM Attrition %"),"Peer average attrition (LTM)"]]].forEach(r=>{r.forEach((c,j)=>card(L+j*133,c[0],c[1],c[2]));y+=54});
+txt("Peer averages are simple averages across companies with a value; blanks are ignored.",L,y+8,7.5,GR);y+=10;
+head("Key observations");obsList().forEach(o=>para("- "+o));
+head("Tier averages: headline metrics");
+const hm=["Revenue Multiple","EBITDA Multiple","PE (as on 3 December 2026)","Rev CAGR 3Y","Annual Rev Growth - TTM","GM%","EBITDA %","PAT %","ROCE%","Debt Equity Ratio (LT)","DSO (AR)","LTM Attrition %","Women %"];
+table(["Metric",...TIERS,"All peers"],hm.map(n=>{const j=mi(n),u=M[j][2];return[n.replace(" (as on 3 December 2026)",""),...TIERS.map(t=>fmt(avg(inTier(t),j).v,u)),fmt(avg(CN,j).v,u)]}),[170,88,88,88,89]);
+y+=6;need(230);head("Charts: company comparison");bars("EBITDA %","EBITDA % by company");bars("EBITDA Multiple","EBITDA multiple by company (times)");bars("LTM Attrition %","Attrition by company, last twelve months (lower is better)");
+if(qs().length>1){head("EBITDA % by tier over quarters");table(["Tier",...qs()],TIERS.map(t=>[t,...qs().map(q=>{const a=inTier(t).map(c=>get(c,mi("EBITDA %"),q)).filter(x=>x!=null);return a.length?fmt(a.reduce((x,z)=>x+z,0)/a.length,"%"):"-"})]),[100,...qs().map(()=>423/qs().length)])}
+head("Company table");const cc=[["TTM Revenue","TTM revenue"],["EBITDA Multiple","EBITDA mult."],["EBITDA %","EBITDA %"],["PAT %","PAT %"],["ROCE%","ROCE"],["Rev CAGR 3Y","CAGR 3Y"],["LTM Attrition %","Attrition"]],rows=[],bold=[];
+TIERS.forEach(t=>{bold.push(rows.length);rows.push([t+" average","",...cc.map(([n])=>n==="TTM Revenue"?"":fmt(avg(inTier(t),mi(n)).v,M[mi(n)][2]))]);inTier(t).forEach(c=>rows.push([c,t,...cc.map(([n])=>fmt(get(c,mi(n)),M[mi(n)][2]))]))});
+table(["Company","Tier",...cc.map(x=>x[1])],rows,[104,44,82,52,50,46,46,50,49],bold);
+head("Data quality");const by={};miss().forEach(([c,n])=>(by[n]=by[n]||[]).push(c));
+if(!Object.keys(by).length)para("Nothing is missing this quarter.");Object.keys(by).forEach(n=>para(`${n}: ${by[n].length} missing (${by[n].length===CN.length?"all companies":by[n].join(", ")})`,8.5));
+if(S.iss.length){head("Items flagged by the upload checks (excluded until reviewed)");S.iss.forEach(x=>para(`${x[0]} | ${x[1]} | ${x[2]} | ${x[3]}`,8))}
+head("Short forms");para("EBITDA: earnings before interest, tax, depreciation and amortisation. PAT: profit after tax. ROCE: return on capital employed. TTM: trailing twelve months. CAGR: compound annual growth rate. DSO: days sales outstanding. LTM attrition: employees who left in the last twelve months. Revenue is in INR crore (1 crore = 10 million). Definitions for several metrics are still to be confirmed.",7.5);
+const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);txt(`Peer benchmarking report, quarter ending ${S.cur}. Source: supplied sample sheet and uploaded quarter files. Generated ${new Date().toLocaleDateString("en-GB")}.`,L,822,7,GR);txt(`Page ${p} of ${n}`,L+W,822,7,GR,0,"right")}
+doc.save("Peer_Benchmark_Report_"+S.cur.replace("'","")+".pdf")}
+function report(){const i=n=>mi(n),k=n=>fmt(avg(CN,i(n)).v,M[i(n)][2]),ms=miss().length;
+const hm=["Revenue Multiple","EBITDA Multiple","PE (as on 3 December 2026)","Rev CAGR 3Y","Annual Rev Growth - TTM","GM%","EBITDA %","PAT %","ROCE%","Debt Equity Ratio (LT)","DSO (AR)","LTM Attrition %","Women %"];
+app.innerHTML=`<div class="row noprint" style="align-items:center"><button class="btn" id="pdf" type="button">Download report (PDF)</button><button id="xl" type="button">Download data (Excel)</button><span class="note">The PDF is built from the data loaded right now, including any quarters you uploaded. Downloads work from the saved HTML file, not from the claude.ai link.</span></div>
+<h1 style="font-size:20px;color:var(--t1);margin:6px 0">Peer benchmarking report: quarter ending ${esc(S.cur)}</h1>
+${cards([[CN.length,"Companies tracked"],[MN.length,"Metrics tracked"],[ms,"Missing values",ms?1:0],[S.iss.length,"Items flagged by checks",S.iss.length?1:0]])}
+${cards([[k("EBITDA %"),"Peer average EBITDA %"],[k("PAT %"),"Peer average PAT %"],[k("ROCE%"),"Peer average ROCE"],[k("LTM Attrition %"),"Peer average attrition (LTM)"]])}
+<h3>Key observations</h3><ul>${obsList().map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+<h3>Tier averages: headline metrics</h3><div class="box rp"><table><tr><th>Metric</th>${TIERS.map(t=>`<th>${t}</th>`).join("")}<th>All peers</th></tr>${hm.map(n=>{const j=i(n),u=M[j][2];return`<tr><td>${esc(n.replace(" (as on 3 December 2026)",""))}</td>${TIERS.map(t=>`<td>${fmt(avg(inTier(t),j).v,u)}</td>`).join("")}<td>${fmt(avg(CN,j).v,u)}</td></tr>`}).join("")}</table></div>
+${rbars("EBITDA %","EBITDA % by company")}${rbars("EBITDA Multiple","EBITDA multiple by company (times)")}${rbars("LTM Attrition %","Attrition by company, last twelve months (lower is better)")}
+<p class="note">Peer averages are simple averages across companies with a value; blanks are ignored. Revenue is in ₹ crore. See the Glossary tab for short forms. Source: supplied sample sheet and uploaded quarter files.</p>`;
+$("#pdf").onclick=makePdf;
+$("#xl").onclick=()=>{if(!window.XLSX){S.msg="The spreadsheet library did not load. Check the connection and reload.";route();return}
+const rows=[["Company","Quarter",...MN],...CN.map(c=>[c,S.cur,...MN.map((n,j)=>get(c,j))])],wb=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),"Data");XLSX.writeFile(wb,"Peer_Data_"+S.cur.replace("'","")+".xlsx")}}
+const V={benchmark,tiers:tiersView,trends,quality,glossary,report};
+function route(){const k=V[(location.hash||"#benchmark").slice(1)]?(location.hash||"#benchmark").slice(1):"benchmark";
+document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+k));
+$("#qsel").innerHTML=opts(qs(),S.cur);$("#ld").textContent=S.msg||("Quarters loaded: "+qs().join(", "));V[k]()}
+$("#up").onchange=async e=>{await load([...e.target.files]);e.target.value=""};$("#rs").onclick=()=>{reset();route()};$("#qsel").onchange=e=>{S.cur=e.target.value;route()};
+addEventListener("hashchange",route);route();
+</script></body></html>
