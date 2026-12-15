@@ -19,8 +19,4 @@ It shows how missing values, wrong values and new quarters are handled, and what
 1. Download 03_Output/peer_dashboard.html and open it in a browser.
 2. Click Upload quarter files and choose a file from 05_Demo_Test_Files. The clean file adds Dec'26. The FAULTY file shows the checks on the Data quality tab.
 
-## Limits
-- Prototype on sample data: only Sep'26 is real, and the Dec'26 files are test data.
-- Uploaded data stays in the browser tab and is not saved.
-- The production version would add a database, scheduled intake (filings, SAP read-only), document extraction, an approval step and scheduled refresh.
-- Parts of the code were written with AI assistance.
+
