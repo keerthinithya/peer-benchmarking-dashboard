@@ -37,6 +37,3 @@ Save every file from this folder into 04_Backend. The scripts find the other fol
 - Number formats (₹ crore, US$ bn, %): dashboard_template.html, function fmt().
 - Glossary text: dashboard_template.html, array GL.
 
-## What this is not
-It is a prototype of the rules. In production the same rules move into a database and scheduled pipeline.
-Parts of this code were written with AI assistance; read each file and be ready to explain it in your own words.
